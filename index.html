@@ -37,7 +37,9 @@
 
     <script>
         const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx7d-qUNU9FOaj98iRG9RJK8Fmkmu83Cf_xcNBHkVex-x1WmV9ml3uEdj-P0CF5j7H2/exec";
-        const AGENDA_BASE_URL = "https://tu-usuario.github.io/agenda-turnos/"; // 👈 CAMBIAR POR TU URL REAL
+        // 👇 URL EXACTA DE TU PROYECTO DE AGENDA
+        const AGENDA_BASE_URL = "https://jolmedo-ies9026.github.io/agenda-caps-134/";
+        
         const toast = document.getElementById('toast');
         let toastTimeout;
         function mostrarToast(msg) { toast.textContent = msg; toast.classList.add('show'); clearTimeout(toastTimeout); toastTimeout = setTimeout(() => toast.classList.remove('show'), 2800); }
@@ -55,15 +57,21 @@
             fetch(SCRIPT_URL, { method: 'POST', body: fd })
                 .then(r => r.json())
                 .then(data => {
+                    console.log('Respuesta del login:', data);
                     if (data.resultado === 'ok') {
                         localStorage.setItem('usuario', data.usuario);
                         localStorage.setItem('profesionalID', data.profesionalID);
-                        window.location.href = AGENDA_BASE_URL + 'agenda.html?prof=' + encodeURIComponent(data.profesionalID);
+                        const urlDestino = AGENDA_BASE_URL + 'agenda.html?prof=' + encodeURIComponent(data.profesionalID);
+                        console.log('Redirigiendo a:', urlDestino);
+                        window.location.href = urlDestino;
                     } else {
                         mostrarToast('❌ ' + (data.mensaje || 'Credenciales inválidas'));
                     }
                 })
-                .catch(() => mostrarToast('❌ Error de conexión'))
+                .catch((err) => {
+                    console.error('Error en login:', err);
+                    mostrarToast('❌ Error de conexión');
+                })
                 .finally(() => { btn.disabled = false; btn.textContent = 'Ingresar'; });
         });
 
